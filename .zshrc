@@ -58,6 +58,7 @@ devc() {
   devcontainer up "${args[@]}" "${rebuild[@]}" "${env[@]}" \
     --dotfiles-repository https://github.com/akshayarav/dotfiles.git \
     --mount type=volume,source=claude-config,target=/home/vscode/.claude \
+    --mount type=volume,source=agy-config,target=/home/vscode/.gemini \
     --additional-features '{"ghcr.io/devcontainers/features/node:1":{}}' || return
   local name=${1:-${PWD:t}} cmd="DOCKER_CONTEXT=colima ${commands[devcontainer]} exec ${(j: :)${(@q)args}} ${(j: :)${(@q)env}} --remote-env TERM=xterm-256color --remote-env COLORTERM=truecolor --remote-env \"TMUX=\$TMUX\" zsh"
   tmux has-session -t "=$name" 2>/dev/null || tmux new-session -d -s "$name" "$cmd" \; set-option default-command "$cmd"
@@ -66,3 +67,7 @@ devc() {
 
 export PATH="$HOME/.devcontainers/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/akshay/.local/bin:$PATH"

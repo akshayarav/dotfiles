@@ -49,12 +49,13 @@ if [[ "$(uname)" == "Linux" ]]; then
   curl -sS https://starship.rs/install.sh | sudo sh -s -- -y
   [ -d /usr/share/zsh-autosuggestions ] || sudo git clone https://github.com/zsh-users/zsh-autosuggestions /usr/share/zsh-autosuggestions
 
-  # Claude Code (native installer -> ~/.local/bin/claude)
-  curl -fsSL https://claude.ai/install.sh | bash
-
-  # A new Docker volume mounted at the Claude config dir is owned by root
+  # New Docker volumes mounted at config dirs are owned by root
   CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-  sudo mkdir -p "$CLAUDE_DIR" && sudo chown "$(id -u):$(id -g)" "$CLAUDE_DIR"
+  sudo mkdir -p "$CLAUDE_DIR" "$HOME/.gemini" && sudo chown "$(id -u):$(id -g)" "$CLAUDE_DIR" "$HOME/.gemini"
+
+  # Claude Code & Antigravity CLI (native installers -> ~/.local/bin/{claude,agy})
+  curl -fsSL https://claude.ai/install.sh | bash
+  curl -fsSL https://antigravity.google/cli/install.sh | bash
 fi
 
 mkdir -p ~/.config/git ~/.config/jj
