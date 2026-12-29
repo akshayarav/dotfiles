@@ -8,6 +8,40 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 NVIM_VERSION=0.12.5
 JJ_VERSION=0.45.1
 
+link_dotfiles() {
+  mkdir -p ~/.config/git ~/.config/jj
+
+  # Clean up old target links/directories
+  rm -rf ~/.config/nvim ~/.zshrc ~/.tmux.conf ~/.config/starship.toml ~/.devcontainer_template ~/.config/git/config ~/.config/jj/config.toml
+
+  # Create symlinks using exact current path
+  ln -sfn "$DIR/nvim" ~/.config/nvim
+  ln -sf "$DIR/starship.toml" ~/.config/starship.toml
+  ln -sf "$DIR/.tmux.conf" ~/.tmux.conf
+  ln -sf "$DIR/.zshrc" ~/.zshrc
+  ln -sf "$DIR/.devcontainer_template" ~/.devcontainer_template
+  ln -sf "$DIR/git/config" ~/.config/git/config
+  ln -sf "$DIR/jj/config.toml" ~/.config/jj/config.toml
+
+  # Claude Code: link individual items only, since ~/.claude also holds credentials, history and sessions
+  CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+  mkdir -p "$CLAUDE_DIR"
+  for item in settings.json CLAUDE.md commands themes; do
+    rm -rf "$CLAUDE_DIR/$item"
+    ln -sfn "$DIR/claude/$item" "$CLAUDE_DIR/$item"
+  done
+
+  # Antigravity: link individual items only, since ~/.gemini/config also holds local config and state
+  mkdir -p ~/.gemini/config
+  rm -rf ~/.gemini/config/GEMINI.md
+  ln -sf "$DIR/gemini/GEMINI.md" ~/.gemini/config/GEMINI.md
+}
+
+if [[ "${1:-}" == "--links" ]]; then
+  link_dotfiles
+  exit 0
+fi
+
 # Linux (devcontainers): install personal tools, so any Debian/Ubuntu devcontainer image gets them
 # `devc` clones this repo into every container and runs this script (see --dotfiles-repository)
 if [[ "$(uname)" == "Linux" ]]; then
@@ -58,32 +92,7 @@ if [[ "$(uname)" == "Linux" ]]; then
   curl -fsSL https://antigravity.google/cli/install.sh | bash
 fi
 
-mkdir -p ~/.config/git ~/.config/jj
-
-# Clean up old target links/directories
-rm -rf ~/.config/nvim ~/.zshrc ~/.tmux.conf ~/.config/starship.toml ~/.devcontainer_template ~/.config/git/config ~/.config/jj/config.toml
-
-# Create relative symlinks using exact current path
-ln -sfn "$DIR/nvim" ~/.config/nvim
-ln -sf "$DIR/starship.toml" ~/.config/starship.toml
-ln -sf "$DIR/.tmux.conf" ~/.tmux.conf
-ln -sf "$DIR/.zshrc" ~/.zshrc
-ln -sf "$DIR/.devcontainer_template" ~/.devcontainer_template
-ln -sf "$DIR/git/config" ~/.config/git/config
-ln -sf "$DIR/jj/config.toml" ~/.config/jj/config.toml
-
-# Claude Code: link individual items only, since ~/.claude also holds credentials, history and sessions
-CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-mkdir -p "$CLAUDE_DIR"
-for item in settings.json CLAUDE.md commands themes; do
-  rm -rf "$CLAUDE_DIR/$item"
-  ln -sfn "$DIR/claude/$item" "$CLAUDE_DIR/$item"
-done
-
-# Antigravity: link individual items only, since ~/.gemini/config also holds local config and state
-mkdir -p ~/.gemini/config
-rm -rf ~/.gemini/config/GEMINI.md
-ln -sf "$DIR/gemini/GEMINI.md" ~/.gemini/config/GEMINI.md
+link_dotfiles
 
 # macOS: what Claude Code's /terminal-setup does for iTerm2 (lets /copy write to the clipboard)
 if [[ "$(uname)" == "Darwin" ]]; then
@@ -112,11 +121,11 @@ if [[ "$(uname)" == "Darwin" ]]; then
 fi
 
 if [[ "$(uname)" == "Linux" ]]; then
+  # Lock down the clone first so agents (and lazy.nvim) can't edit dotfiles in place
+  sudo chown -R root:root "$DIR"
+
   # Install nvim plugins at the versions pinned in lazy-lock.json
   nvim --headless '+Lazy! restore' +qa
-
-  # Make the clone read-only, so agents in the container can't edit their own config (e.g. Claude permissions)
-  sudo chown -R root:root "$DIR"
 fi
 
 echo "Symlinks successfully created from $DIR!"

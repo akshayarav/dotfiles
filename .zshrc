@@ -65,6 +65,15 @@ devc() {
   [ -n "$TMUX" ] && tmux switch-client -t "=$name" || tmux attach -t "=$name"
 }
 
+dotsync() {
+  if [[ "$(uname)" != "Linux" ]]; then
+    echo "dotsync is only for Linux devcontainers"
+    return 1
+  fi
+  sudo git -C ~/dotfiles fetch origin && sudo git -C ~/dotfiles reset --hard origin/main || return
+  ~/dotfiles/install.sh --links && source ~/.zshrc
+}
+
 export PATH="$HOME/.devcontainers/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 
