@@ -35,6 +35,46 @@ link_dotfiles() {
   mkdir -p ~/.gemini/config
   rm -rf ~/.gemini/config/GEMINI.md
   ln -sf "$DIR/gemini/GEMINI.md" ~/.gemini/config/GEMINI.md
+
+  # Antigravity CLI: merge shared settings into settings.json without overwriting machine-local keys (e.g. trustedWorkspaces)
+  if command -v python3 >/dev/null 2>&1; then
+    mkdir -p ~/.gemini/antigravity-cli
+    python3 - ~/.gemini/antigravity-cli/settings.json <<'PY'
+import json, os, stat, sys, tempfile
+
+path = sys.argv[1]
+data = {}
+mode = 0o600
+if os.path.exists(path):
+    mode = stat.S_IMODE(os.stat(path).st_mode)
+    with open(path, "r", encoding="utf-8") as f:
+        raw = f.read().strip()
+    if raw:
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError as e:
+            print(f"Warning: skipping {path} (invalid JSON: {e})", file=sys.stderr)
+            sys.exit(0)
+        if not isinstance(data, dict):
+            print(f"Warning: skipping {path} (expected JSON object)", file=sys.stderr)
+            sys.exit(0)
+
+if data.get("notifications") is True:
+    sys.exit(0)
+
+data["notifications"] = True
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".settings.", suffix=".tmp")
+try:
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+except Exception:
+    os.unlink(tmp)
+    raise
+PY
+  fi
 }
 
 if [[ "${1:-}" == "--links" ]]; then
@@ -95,6 +135,8 @@ fi
 link_dotfiles
 
 # macOS: what Claude Code's /terminal-setup does for iTerm2 (lets /copy write to the clipboard)
+# Note: per-profile iTerm2 alert settings (Silence Bell, Filter Alerts) live inside New Bookmarks and
+# are overwritten if edited via defaults while iTerm2 is running, so configure those in iTerm2 Settings.
 if [[ "$(uname)" == "Darwin" ]]; then
   defaults write com.googlecode.iterm2 AllowClipboardAccess -bool true
 

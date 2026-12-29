@@ -62,7 +62,7 @@ devc() {
     --additional-features '{"ghcr.io/devcontainers/features/node:1":{}}' || return
   # Start host mic server in background tmux session (inherits iTerm2 mic permission; launchd gets TCC-blocked)
   lsof -nP -iTCP:4713 -sTCP:LISTEN >/dev/null 2>&1 || tmux new-session -d -s agy-mic "$HOME/.local/bin/agy mic-serve --addr 127.0.0.1:4713"
-  local name=${1:-${PWD:t}} cmd="DOCKER_CONTEXT=colima ${commands[devcontainer]} exec ${(j: :)${(@q)args}} ${(j: :)${(@q)env}} --remote-env TERM=xterm-256color --remote-env COLORTERM=truecolor --remote-env \"TMUX=\$TMUX\" zsh"
+  local name=${1:-${PWD:t}} cmd="DOCKER_CONTEXT=colima ${commands[devcontainer]} exec ${(j: :)${(@q)args}} ${(j: :)${(@q)env}} --remote-env TERM=xterm-256color --remote-env COLORTERM=truecolor --remote-env TERM_PROGRAM=iTerm.app --remote-env \"TMUX=\$TMUX\" zsh"
   tmux has-session -t "=$name" 2>/dev/null || tmux new-session -d -s "$name" "$cmd" \; set-option default-command "$cmd"
   [ -n "$TMUX" ] && tmux switch-client -t "=$name" || tmux attach -t "=$name"
 }
