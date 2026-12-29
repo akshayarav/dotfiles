@@ -2,5 +2,8 @@
   "name": "Terminal Workspace",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "remoteUser": "vscode",
+  "containerEnv": {
+    "ANTIGRAVITY_MIC": "host.docker.internal:4713"
+  },
   "runArgs": ["--network=host"]
 }

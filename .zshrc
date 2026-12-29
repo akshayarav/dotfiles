@@ -81,3 +81,6 @@ export PATH="$HOME/.local/bin:$PATH"
 # Added by Antigravity CLI installer
 export PATH="/Users/akshay/.local/bin:$PATH"
 alias agyolo='agy --dangerously-skip-permissions'
+
+# Forward host microphone into Linux devcontainers (served on Mac by agy mic-serve)
+[[ "$(uname)" == "Linux" ]] && export ANTIGRAVITY_MIC="${ANTIGRAVITY_MIC:-host.docker.internal:4713}"

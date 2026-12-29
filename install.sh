@@ -118,6 +118,13 @@ if [[ "$(uname)" == "Darwin" ]]; then
 
   # tmux-fingers needs its binary; fetch it now instead of via the interactive wizard
   [ -x ~/.tmux/plugins/tmux-fingers/bin/tmux-fingers ] || ~/.tmux/plugins/tmux-fingers/install-wizard.sh download-binary
+
+  # Antigravity CLI microphone server LaunchAgent (loopback-only for devcontainer /voice forwarding)
+  mkdir -p ~/Library/LaunchAgents ~/Library/Logs
+  PLIST=~/Library/LaunchAgents/com.antigravity.mic-serve.plist
+  sed "s|__HOME__|$HOME|g" "$DIR/gemini/com.antigravity.mic-serve.plist" > "$PLIST"
+  launchctl bootout "gui/$(id -u)/com.antigravity.mic-serve" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "$PLIST"
 fi
 
 if [[ "$(uname)" == "Linux" ]]; then
