@@ -2,6 +2,13 @@
 name = "Akshay"
 email = "akshayarav2013@gmail.com"
 
+[revset-aliases]
+'closest_bookmark(to)' = 'heads(::to & bookmarks())'
+'closest_pushable(to)' = 'heads(::to & mutable() & ~description(exact:"") & (~empty() | merges()))'
+
+[aliases]
+tug = ["bookmark", "move", "--from", "closest_bookmark(@)", "--to", "closest_pushable(@)"]
+
 [ui]
 editor = "nvim"
 merge-editor = "diffconflicts"
