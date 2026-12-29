@@ -1,5 +1,6 @@
 {
   "name": "Terminal Workspace",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
-  "remoteUser": "vscode"
+  "remoteUser": "vscode",
+  "runArgs": ["--network=host"]
 }
