@@ -80,6 +80,11 @@ for item in settings.json CLAUDE.md commands themes; do
   ln -sfn "$DIR/claude/$item" "$CLAUDE_DIR/$item"
 done
 
+# Antigravity: link individual items only, since ~/.gemini/config also holds local config and state
+mkdir -p ~/.gemini/config
+rm -rf ~/.gemini/config/GEMINI.md
+ln -sf "$DIR/gemini/GEMINI.md" ~/.gemini/config/GEMINI.md
+
 # macOS: what Claude Code's /terminal-setup does for iTerm2 (lets /copy write to the clipboard)
 if [[ "$(uname)" == "Darwin" ]]; then
   defaults write com.googlecode.iterm2 AllowClipboardAccess -bool true

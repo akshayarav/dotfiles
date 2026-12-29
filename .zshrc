@@ -71,3 +71,4 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # Added by Antigravity CLI installer
 export PATH="/Users/akshay/.local/bin:$PATH"
+alias agyolo='agy --dangerously-skip-permissions'
